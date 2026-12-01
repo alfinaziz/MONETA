@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2ea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MONETA">
+  <title>MONETA — Intentional Wealth Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    :root{
+      --paper:#f5f2ea;
+      --white:rgba(255,254,250,.84);
+      --ink:#14171a;
+      --muted:#7d7f79;
+      --line:rgba(25,27,28,.09);
+      --blue:#2b54ff;
+      --orange:#ff6b3d;
+      --green:#3d9466;
+      --mono:"DM Mono",monospace;
+      --display:"Space Grotesk",sans-serif;
+      --serif:"Instrument Serif",serif;
+      --ease:cubic-bezier(.22,1,.36,1);
+    }
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+
+    /* AURORA BERGERAK */
+    .bg-ambient{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 20% 0%,#fffdf7 0%,#f2eee3 100%)}
+    .orb{position:absolute;border-radius:50%;filter:blur(75px);opacity:.44;will-change:transform}
+    .orb-1{width:460px;height:460px;background:radial-gradient(circle,#b4c6ff 0%,transparent 70%);top:-140px;right:-80px;animation:driftA 16s ease-in-out infinite alternate}
+    .orb-2{width:400px;height:400px;background:radial-gradient(circle,#ffd2bf 0%,transparent 70%);bottom:-120px;left:-100px;animation:driftB 20s ease-in-out infinite alternate}
+    .orb-3{width:300px;height:300px;background:radial-gradient(circle,#c9ead6 0%,transparent 70%);top:42%;left:38%;opacity:.28;animation:driftC 18s ease-in-out infinite alternate}
+    @keyframes driftA{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-70px,60px) scale(1.15)}}
+    @keyframes driftB{0%{transform:translate(0,0) scale(1)}100%{transform:translate(80px,-50px) scale(1.12)}}
+    @keyframes driftC{0%{transform:translate(0,0)}100%{transform:translate(-50px,-40px) scale(1.2)}}
+
+    #fxCanvas{position:fixed;inset:0;pointer-events:none;z-index:99}
+    .app{max-width:1560px;margin:auto;position:relative}
+
+    /* TOPBAR */
+    .topbar{height:76px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(245,242,234,.75);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);position:sticky;top:0;z-index:30}
+    .wordmark{display:flex;gap:11px;align-items:center;text-decoration:none;color:var(--ink);font:700 22px var(--display);letter-spacing:-1.2px}
+    .logo-shape{width:38px;height:38px;background:linear-gradient(135deg,#2b54ff,#5b7bff);color:#fff;border-radius:12px 12px 12px 4px;display:grid;place-items:center;font:700 20px var(--display);box-shadow:0 8px 18px #2b54ff35;transform:rotate(-5deg);transition:transform .45s var(--ease)}
+    .wordmark:hover .logo-shape{transform:rotate(3deg) scale(1.08)}
+    .wordmark>span:last-child{line-height:1}
+    .dot{color:var(--orange)}
+    .wordmark small{display:block;font:500 7px var(--mono);letter-spacing:1.8px;color:#8e8d84;margin-top:4px;text-transform:uppercase}
+    .top-date{font:10px var(--mono);color:#75756d;letter-spacing:.7px;background:rgba(255,254,250,.68);padding:7px 13px;border-radius:30px;border:1px solid var(--line);display:flex;align-items:center;gap:8px}
+    .live-dot{display:inline-block;width:7px;height:7px;background:#4cb378;border-radius:50%;animation:pulseDot 2s infinite}
+    @keyframes pulseDot{0%,100%{transform:scale(1);box-shadow:0 0 0 3px #4cb37830}50%{transform:scale(1.15);box-shadow:0 0 0 8px #4cb37805}}
+    .top-right{display:flex;align-items:center;gap:10px}
+    .round-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:rgba(255,254,250,.72);font-size:16px;cursor:pointer;transition:all .3s var(--ease);color:var(--ink);display:grid;place-items:center}
+    .round-btn:hover{background:#fff;transform:translateY(-2px) rotate(12deg)}
+    .add-btn{border:0;background:linear-gradient(135deg,#2b54ff 0%,#4b6fff 100%);color:#fff;padding:11px 17px;border-radius:9px;font:600 11px "DM Sans";cursor:pointer;box-shadow:0 8px 20px #2b54ff33;transition:all .3s var(--ease);position:relative;overflow:hidden}
+    .add-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s var(--ease)}
+    .add-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px #2b54ff48}
+    .add-btn:hover::after{transform:translateX(120%)}
+    .add-btn:active{transform:scale(.96)}
+    .user-chip{display:flex;align-items:center;gap:9px;font-size:10px;border:1px solid var(--line);background:rgba(255,254,250,.74);padding:4px 11px 4px 5px;border-radius:30px;cursor:pointer;transition:all .3s var(--ease);text-align:left}
+    .user-chip:hover{background:#fff;transform:translateY(-2px)}
+    .user-chip>span{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,#ffd9c9,#ffb89b);display:grid;place-items:center;font-weight:700;color:#9b421f;font-size:11px;flex-shrink:0}
+    .user-chip-copy b{display:block;font-size:11px;color:var(--ink)}
+    .user-chip-copy small{display:block;font:8px var(--mono);color:#8e8d84}
+
+    /* LAYOUT & RAIL */
+    .layout{display:grid;grid-template-columns:228px 1fr;min-height:calc(100vh - 76px)}
+    .rail{padding:32px 18px 24px 5%;border-right:1px solid var(--line);display:flex;flex-direction:column;background:rgba(255,254,250,.32)}
+    .rail-label,.kicker,.label-white,.flow-title,.pulse-head,.rail-index,.rail-footer,.tiny-note,.transaction-summary small,.table-panel th,.budget-hero-side>span,.goal-intro .label-white,.acc-sum-card small{font:500 9px var(--mono);letter-spacing:1.2px}
+    .rail-label{color:#a19d91;margin:0 0 15px 10px}
+    .nav-item{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:12px;margin:3px 0;border-radius:9px;text-align:left;color:#7b7c76;font:600 12px "DM Sans";cursor:pointer;transition:all .28s var(--ease);position:relative}
+    .nav-item:hover{background:rgba(255,254,250,.75);color:var(--ink);transform:translateX(4px)}
+    .nav-item .nav-ico{font-size:16px;width:20px;text-align:center}
+    .nav-item kbd{margin-left:auto;font:9px var(--mono);color:#b5b2aa}
+    .nav-item.active{background:#fff;color:var(--blue);box-shadow:0 8px 20px #191b1c0c}
+    .nav-item.active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:4px;background:var(--blue)}
+    .nav-item.active kbd{color:#7387ff}
+    .rail-bottom{margin-top:auto}
+    .rail-card{background:rgba(232,230,220,.68);backdrop-filter:blur(8px);padding:17px 15px;border-radius:11px;border:1px solid var(--line);transition:transform .35s var(--ease)}
+    .rail-card:hover{transform:translateY(-3px)}
+    .rail-star{display:inline-block;font-size:20px;color:var(--orange);animation:spinSlow 14s linear infinite}
+    @keyframes spinSlow{to{transform:rotate(360deg)}}
+    .rail-card b{display:block;font:700 12px var(--display);margin:10px 0 6px}
+    .rail-card p{font-size:10px;color:#6f7169;line-height:1.65;margin:0 0 14px}
+    .rail-index{font-size:7px;color:#9d998d}
+    .rail-footer{font-size:7px;line-height:1.9;color:#a09d93;margin:18px 5px 0}
+
+    /* CONTENT & ANIMASI HALAMAN */
+    .content{padding:36px 5% 32px;min-width:0}
+    .page{display:none}
+    .page.active{display:block}
+    .page.active .anim-block{animation:cascadeUp .6s var(--ease) backwards;animation-delay:calc(var(--d,0) * 70ms)}
+    @keyframes cascadeUp{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+
+    .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px;gap:16px}
+    .kicker{color:#918f85}
+    .kicker span{color:#bdbab0;margin-left:8px}
+    .page-head h1{font:600 clamp(32px,3.9vw,50px)/1.03 var(--display);letter-spacing:-2px;margin:10px 0 9px}
+    .page-head h1 i{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--blue);font-size:1.12em;letter-spacing:-.5px}
+    .intro{font-size:12px;color:#7e7f76;margin:0}
+    .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .soft-btn{border:1px solid var(--line);background:var(--white);backdrop-filter:blur(8px);border-radius:8px;padding:10px 14px;font:600 10px "DM Sans";color:#53554e;cursor:pointer;transition:all .25s var(--ease)}
+    .soft-btn:hover{background:#fff;border-color:#c6c3b8;transform:translateY(-2px)}
+    .soft-btn.danger{color:#c4452b;border-color:#ebc7be}
+    .soft-btn.danger:hover{background:#fff0ec}
+
+    /* HERO VAULT CARD 3D + SHEEN + RING */
+    .overview-hero{display:grid;grid-template-columns:1.55fr 1fr;gap:15px}
+    .net-card{
+      min-height:252px;
+      background:radial-gradient(circle at var(--mx,80%) var(--my,20%),#293245 0%,#14171a 60%,#0e1012 100%);
+      color:#fff;border-radius:16px;padding:26px 28px;position:relative;overflow:hidden;
+      box-shadow:0 24px 48px #10141c2e;transition:transform .25s var(--ease),box-shadow .3s var(--ease);
+      transform-style:preserve-3d;display:flex;flex-direction:column;justify-content:space-between;
+    }
+    .net-card::after{
+      content:"";position:absolute;inset:-40%;
+      background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.07) 48%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.06) 52%,transparent 62%);
+      transform:translateX(-75%) rotate(8deg);animation:sheenSweep 7s ease-in-out infinite;pointer-events:none;
+    }
+    @keyframes sheenSweep{0%,65%{transform:translateX(-75%) rotate(8deg)}100%{transform:translateX(85%) rotate(8deg)}}
+    .card-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+    .label-white{color:#aeb4c0}
+    .chip-live{font:9px var(--mono);letter-spacing:.6px;color:#9df0b6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:6px 11px;border-radius:20px}
+    .hero-main-row{display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative;z-index:2;margin:14px 0}
+    .net-amount{font:700 clamp(30px,3.9vw,48px) var(--display);letter-spacing:-2px;margin:0;text-shadow:0 4px 20px rgba(0,0,0,.35)}
+
+    .vault-ring-wrap{position:relative;width:86px;height:86px;flex-shrink:0;display:grid;place-items:center}
+    .vault-ring-wrap svg{width:86px;height:86px;transform:rotate(-90deg)}
+    .ring-bg{fill:none;stroke:rgba(255,255,255,.11);stroke-width:6}
+    .ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:6;stroke-linecap:round;stroke-dasharray:226.19;stroke-dashoffset:226.19;transition:stroke-dashoffset 1s var(--ease)}
+    .ring-center{position:absolute;text-align:center}
+    .ring-center b{display:block;font:700 15px var(--display);color:#fff;line-height:1}
+    .ring-center small{display:block;font:7px var(--mono);color:#9aa6c4;letter-spacing:.7px;margin-top:3px}
+
+    .balance-split{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:2;margin-bottom:14px}
+    .split-pill{padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(8px);transition:transform .25s var(--ease)}
+    .split-pill:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+    .split-pill span{display:block;font:8px var(--mono);letter-spacing:.6px;color:#b8bdb7;margin-bottom:4px}
+    .split-pill b{font:600 13px var(--display);color:#fff}
+    .split-pill.locked-pill{background:rgba(43,84,255,.28);border-color:rgba(122,148,255,.42)}
+    .split-pill.locked-pill span{color:#c9d5ff}
+
+    .net-foot{display:flex;justify-content:space-between;align-items:center;color:#939aa6;font-size:10px;position:relative;z-index:2}
+    .arrow-deco{font-size:20px;color:#ff8459;animation:floatArrow 2.6s ease-in-out infinite}
+    @keyframes floatArrow{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-3px)}}
+    .abstract-circle{position:absolute;width:250px;height:250px;border:1px solid rgba(255,255,255,.08);border-radius:50%;right:-60px;bottom:-60px;box-shadow:0 0 0 28px rgba(255,255,255,.03),0 0 0 56px rgba(255,255,255,.02);animation:floatOrb 10s ease-in-out infinite;pointer-events:none}
+    @keyframes floatOrb{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.06) rotate(12deg)}}
+
+    .flow-card{background:var(--white);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 12px 30px #15191d08;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+    .flow-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px #15191d10}
+    .flow-title{display:flex;justify-content:space-between;color:#898a83;margin-bottom:14px}
+    .period{color:#aaa99f}
+    .flow-row{display:flex;align-items:center;gap:12px;margin:11px 0;padding:6px;border-radius:10px;transition:background .25s}
+    .flow-row:hover{background:rgba(255,255,255,.78)}
+    .flow-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:15px}
+    .flow-icon.in{background:#e4f4ea;color:#3d8759}
+    .flow-icon.out{background:#ffece4;color:#e16a3f}
+    .flow-icon.save{background:#e6ecff;color:var(--blue)}
+    .flow-copy{flex:1}
+    .flow-copy small{display:block;color:#99988f;font:8px var(--mono);letter-spacing:1px;margin-bottom:3px}
+    .flow-copy b{font:600 15px var(--display)}
+    .flow-mark{color:#52966a;font-size:18px}
+    .flow-mark.minus{color:var(--orange)}
+    .flow-mark.save{color:var(--blue);font-size:14px}
+    .flow-divider{height:1px;background:var(--line);margin:12px 0 11px}
+    .flow-net{display:flex;justify-content:space-between;align-items:center}
+    .flow-net span{font:8px var(--mono);color:#919289;letter-spacing:.6px}
+    .flow-net b{font:700 14px var(--display)}
+
+    /* SECTIONS & BANK CARDS */
+    .section-line{display:flex;justify-content:space-between;align-items:flex-end;margin:30px 0 14px;gap:12px}
+    .section-line>div>h2,.panel-title h2,.table-toolbar h2{display:inline;font:600 17px var(--display);letter-spacing:-.6px;margin:0 0 0 8px}
+    .section-no{font:10px var(--mono);color:var(--orange)}
+    .section-line p,.table-toolbar p{font-size:10px;color:#919088;margin:5px 0 0 23px}
+    .tiny-note{font-size:8px;color:#aaa79e}
+    .inline-actions{display:flex;gap:14px;align-items:center}
+
+    .bank-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:13px}
+    .mini-bank-card{
+      background:var(--white);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:13px;
+      padding:17px;position:relative;overflow:hidden;cursor:pointer;
+      transition:all .35s var(--ease);animation:staggerIn .5s var(--ease) backwards;animation-delay:calc(var(--i,0) * 65ms);
+    }
+    .mini-bank-card:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 16px 32px #191b1c12;border-color:rgba(25,27,28,.16)}
+    .mini-bank-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--bank-color,var(--blue))}
+    .mini-bank-card::after{content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transition:left .6s var(--ease);pointer-events:none}
+    .mini-bank-card:hover::after{left:140%}
+    .mini-bank-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .bank-badge{font:700 10px var(--mono);padding:4px 9px;border-radius:6px;color:#fff;background:var(--bank-color,var(--blue));letter-spacing:.5px}
+    .lock-pill{font:500 9px var(--mono);padding:4px 8px;border-radius:20px;background:#f0eee6;color:#72746c}
+    .lock-pill.locked{background:#e6ecff;color:var(--blue)}
+    .mini-bank-name{font:600 12px "DM Sans";color:var(--ink);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mini-bank-bal{font:700 20px var(--display);letter-spacing:-.8px;color:var(--ink)}
+    .mini-bank-note{font-size:9px;color:#929187;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    @keyframes staggerIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+
+    /* PULSE & LOWER GRID */
+    .pulse-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+    .pulse-card{background:var(--white);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:12px;padding:17px 19px;transition:all .3s var(--ease)}
+    .pulse-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px #15191d0c}
+    .pulse-head{display:flex;justify-content:space-between;color:#99988e;font-size:8px}
+    .pulse-symbol{font-size:17px}
+    .pulse-symbol.green{color:#4d9468}
+    .pulse-symbol.orange{color:var(--orange)}
+    .pulse-symbol.blue{color:var(--blue)}
+    .pulse-card>b{display:block;font:700 22px var(--display);letter-spacing:-.8px;margin:14px 0 4px}
+    .pulse-card>small{font-size:9px;color:#95948b}
+
+    .lower-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:14px}
+    .white-panel{background:var(--white);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:12px;padding:20px 21px}
+    .panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .link-btn{border:0;background:transparent;color:var(--blue);font:600 10px "DM Sans";cursor:pointer;padding:0;transition:transform .2s}
+    .link-btn:hover{transform:translateX(2px)}
+    .recent-row{display:grid;grid-template-columns:36px 1fr auto;gap:11px;align-items:center;padding:10px 6px;border-top:1px solid #ece9df;border-radius:8px;transition:background .2s}
+    .recent-row:hover{background:rgba(255,255,255,.75)}
+    .recent-icon{width:34px;height:34px;border-radius:9px;background:#f1efe7;display:grid;place-items:center;font-size:14px}
+    .recent-info b{font-size:11px;display:block}
+    .recent-info small{font-size:9px;color:#949389}
+    .recent-amount{font:600 11px var(--display);white-space:nowrap}
+    .recent-amount.in{color:#479162}
+    .recent-amount.out{color:#e0734a}
+    .recent-amount.save{color:var(--blue)}
+    .empty-mini{font-size:10px;color:#9f9e95;padding:18px 0}
+
+    .budget-preview{background:linear-gradient(145deg,#eaefff,#dfe6ff);border:1px solid #d0daff;border-radius:12px;padding:20px 21px}
+    .budget-preview .section-no{color:#5e76ff}
+    .budget-mini{margin:13px 0}
+    .budget-mini-top{display:flex;justify-content:space-between;font-size:10px;margin-bottom:7px}
+    .budget-mini-top span:last-child{color:#667096}
+    .track{height:7px;background:#d3dbfa;border-radius:10px;overflow:hidden;position:relative}
+    .track i{display:block;height:100%;background:var(--blue);border-radius:10px;transition:width .9s var(--ease);position:relative;overflow:hidden}
+    .track i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:barShimmer 2.4s infinite}
+    @keyframes barShimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+    .budget-note{border-top:1px solid #cdd6f8;margin-top:16px;padding-top:12px;color:#6e789c;font-size:9px}
+
+    /* BANK ACCOUNTS PAGE */
+    .account-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:10px}
+    .acc-sum-card{padding:21px 23px;border-radius:13px;border:1px solid var(--line);background:var(--white);transition:transform .3s var(--ease)}
+    .acc-sum-card:hover{transform:translateY(-3px)}
+    .acc-sum-card.dark{background:linear-gradient(135deg,#181b1f,#252a32);color:#fff;border-color:#191d20}
+    .acc-sum-card.dark small,.acc-sum-card.dark span{color:#9ea3a9;font-size:10px}
+    .acc-sum-card.blue{background:linear-gradient(135deg,#2b54ff,#4c70ff);color:#fff;border-color:var(--blue);box-shadow:0 14px 28px #2b54ff2b}
+    .acc-sum-card.blue small,.acc-sum-card.blue span{color:#d1dbff;font-size:10px}
+    .acc-sum-card.light small,.acc-sum-card.light span{color:#8c8b82;font-size:10px}
+    .acc-sum-card b{display:block;font:700 24px var(--display);letter-spacing:-1px;margin:9px 0 5px}
+
+    .accounts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .bank-card{background:var(--white);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;padding:22px;position:relative;overflow:hidden;transition:all .35s var(--ease);animation:staggerIn .48s var(--ease) backwards;animation-delay:calc(var(--i,0) * 70ms)}
+    .bank-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px #181c1f12}
+    .bank-card::before{content:"";position:absolute;top:0;left:0;width:6px;height:100%;background:var(--bank-color,var(--blue))}
+    .bank-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .bank-card-id{display:flex;align-items:center;gap:11px}
+    .bank-avatar{width:42px;height:42px;border-radius:10px;background:var(--bank-color,var(--blue));color:#fff;display:grid;place-items:center;font:700 11px var(--mono);flex-shrink:0;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+    .bank-card-id h3{margin:0;font:600 15px var(--display)}
+    .bank-card-id small{font-size:10px;color:#8a8980}
+    .bank-card-bal{margin:20px 0 14px}
+    .bank-card-bal span{display:block;font:8px var(--mono);color:#929188;letter-spacing:1px;margin-bottom:5px}
+    .bank-card-bal b{font:700 27px var(--display);letter-spacing:-1px}
+    .bank-card-actions{display:flex;gap:7px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #ece9df}
+    .chip-action{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 11px;font:600 10px "DM Sans";color:#494b47;cursor:pointer;transition:all .2s var(--ease)}
+    .chip-action:hover{background:#f3f1ea;transform:translateY(-1px)}
+    .chip-action.primary{background:#e8edff;border-color:#c6d2ff;color:var(--blue)}
+    .chip-action.primary:hover{background:#dce4ff}
+    .chip-action.del{margin-left:auto;color:#b85840}
+    .chip-action.del:hover{background:#ffede8;border-color:#f3c4b7}
+
+    /* TRANSACTIONS */
+    .transaction-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:15px}
+    .transaction-summary>div{background:linear-gradient(135deg,#181b1f,#242930);color:#fff;padding:17px 20px;border-radius:11px}
+    .transaction-summary small{display:block;color:#9a9d96;font-size:8px}
+    .transaction-summary b{display:block;font:600 18px var(--display);margin-top:8px}
+    .table-panel{padding:21px}
+    .table-toolbar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+    .table-toolbar h2{display:inline}
+    .table-toolbar p{margin-top:6px}
+    .filters{display:flex;gap:7px;flex-wrap:wrap}
+    .filters select,.filters input{border:1px solid var(--line);background:#fff;border-radius:7px;padding:9px;font:10px "DM Sans";color:#54564e}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:740px}
+    th{text-align:left;color:#9d9c91;font-size:8px;padding:12px 9px;border-bottom:1px solid var(--line)}
+    td{font-size:11px;color:#5e6058;padding:14px 9px;border-bottom:1px solid #efede7}
+    td:first-child{font-weight:700;color:#222625}
+    .bank-mini-tag{display:inline-flex;align-items:center;gap:6px;font:600 9px var(--mono);padding:4px 8px;border-radius:6px;background:#f2f0e8;color:#41433f}
+    .bank-mini-dot{width:7px;height:7px;border-radius:50%;background:var(--bank-color,var(--blue))}
+    .type-pill{font-size:9px;padding:5px 9px;border-radius:20px;background:#e6f4ea;color:#418859;white-space:nowrap}
+    .type-pill.out{background:#ffede5;color:#d97047}
+    .type-pill.save{background:#e6ecff;color:var(--blue)}
+    .amount-cell{font:600 11px var(--display);white-space:nowrap}
+    .amount-cell.in{color:#418859}
+    .amount-cell.out{color:#d97047}
+    .amount-cell.save{color:var(--blue)}
+    .delete{border:0;background:transparent;color:#b9b7af;cursor:pointer;font-size:16px;transition:color .2s}
+    .delete:hover{color:#d35032}
+    .empty-state{text-align:center;padding:34px 10px;color:#9f9e95}
+    .empty-state[hidden]{display:none}
+    .empty-state span{font-size:25px;color:var(--orange)}
+    .empty-state b{display:block;color:#383c3a;font:600 13px var(--display);margin:8px}
+    .empty-state p{font-size:10px;margin:0 0 14px}
+
+    /* BUDGET & GOALS */
+    .budget-hero,.goal-intro{background:linear-gradient(135deg,#2b54ff,#4b6fff);color:#fff;border-radius:14px;padding:25px 30px;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;box-shadow:0 16px 34px #2b54ff2b}
+    .budget-hero>div:first-child,.goal-intro>div:first-child{position:relative;z-index:1}
+    .budget-hero>div:first-child>b,.goal-intro>div:first-child>b{display:block;font:700 36px var(--display);letter-spacing:-1px;margin:12px 0 5px}
+    .budget-hero small,.goal-intro small{color:#d1daff;font-size:10px}
+    .budget-hero-side{width:210px;position:relative;z-index:1}
+    .budget-hero-side>span{color:#d1daff}
+    .budget-hero-side>b{display:block;font:700 26px var(--display);margin:6px 0 11px}
+    .hero-track{height:7px;background:rgba(255,255,255,.25);border-radius:10px;overflow:hidden}
+    .hero-track i{height:100%;display:block;background:#ffb08f;width:0;border-radius:10px;transition:width .8s var(--ease)}
+    .budget-orbit{position:absolute;right:30%;font-size:180px;color:#ffffff15;pointer-events:none}
+    .budget-grid,.goals-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+    .budget-card,.goal-card{background:var(--white);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:20px;animation:staggerIn .45s var(--ease) backwards;transition:transform .3s var(--ease)}
+    .budget-card:hover,.goal-card:hover{transform:translateY(-3px)}
+    .budget-card-top,.goal-card-top{display:flex;justify-content:space-between;align-items:center}
+    .budget-card-top b{font:600 14px var(--display)}
+    .budget-card-top span{font:9px var(--mono);color:#919086}
+    .budget-card-right,.goal-card-actions{display:flex;align-items:center;gap:8px}
+    .budget-amounts{display:flex;justify-content:space-between;align-items:end;margin:18px 0 9px}
+    .budget-amounts b{font:700 19px var(--display)}
+    .budget-amounts small{font-size:9px;color:#919086}
+    .budget-card .track{background:#ebe9e0}
+    .budget-card .track i{background:var(--blue)}
+    .budget-card.over .track i{background:var(--orange)}
+    .budget-footnote{font-size:9px;color:#9f9c92;margin-top:13px}
+
+    .goal-intro{background:linear-gradient(135deg,#181b1f,#262b33);box-shadow:0 18px 36px #14171a29}
+    .goal-graphic{width:130px;height:130px;border:1px solid #ffffff40;border-radius:50%;display:grid;place-items:center;font-size:50px;color:#ff8a62;position:relative;z-index:1;animation:spinSlow 26s linear infinite}
+    .goal-graphic span{position:absolute;text-align:center;font:8px/1.5 var(--mono);letter-spacing:1px;color:#fff;animation:spinSlowRev 26s linear infinite}
+    @keyframes spinSlowRev{to{transform:rotate(-360deg)}}
+    .goal-card-icon{width:38px;height:38px;background:#ffede4;color:#e47c55;border-radius:9px;display:grid;place-items:center;font-size:19px}
+    .goal-card h3{font:600 16px var(--display);margin:14px 0 4px}
+    .goal-card small{font-size:10px;color:#8e8d83}
+    .goal-card-foot{display:flex;justify-content:space-between;margin:18px 0 8px;font-size:10px}
+    .goal-card-foot b{font:600 11px var(--display)}
+    .goal-card .track{background:#eceae1}
+    .goal-card .track i{background:var(--orange)}
+
+    /* DIALOGS */
+    dialog{border:0;border-radius:15px;width:min(470px,calc(100% - 26px));padding:26px;background:#fffefa;color:var(--ink);box-shadow:0 28px 90px #141b2c48;animation:modalPop .3s var(--ease)}
+    @keyframes modalPop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+    dialog::backdrop{background:#161a1ca6;backdrop-filter:blur(6px)}
+    .dialog-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+    .dialog-top h2{font:600 24px var(--display);letter-spacing:-1px;margin:8px 0}
+    .dialog-top h2 span{color:var(--blue)}
+    .x-btn{border:0;background:#f1efe9;border-radius:50%;width:32px;height:32px;font-size:20px;cursor:pointer;color:#666}
+    .switch-type{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+    .switch-type.three{grid-template-columns:repeat(3,1fr)}
+    .switch-type button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:11px 8px;font:600 10px "DM Sans";color:#777;cursor:pointer;transition:all .2s}
+    .switch-type button.selected{background:#e9edff;border-color:#9eb0ff;color:var(--blue)}
+    .form-hint{font-size:10px;color:#6a6c63;background:#f4f2ea;padding:9px 11px;border-radius:8px;margin-bottom:6px}
+    .warn-banner{font-size:10px;color:#9b451f;background:#fff0e9;border:1px solid #f7cbb8;padding:10px 12px;border-radius:8px;margin-top:12px}
+    dialog label{display:block;font-size:10px;font-weight:700;color:#6e7067;margin:13px 0 6px}
+    dialog input,dialog select{width:100%;border:1px solid #e2dfd5;border-radius:8px;background:#fff;padding:11px 12px;font:13px "DM Sans";outline:none;transition:border-color .2s;color:var(--ink)}
+    dialog input:focus,dialog select:focus{border-color:var(--blue)}
+    .color-input{height:42px;padding:4px 6px!important;cursor:pointer}
+    .form-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .bank-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+    .preset-pill{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 11px;font:600 10px "DM Sans";cursor:pointer;color:#52544e;transition:all .2s}
+    .preset-pill:hover{border-color:var(--blue);color:var(--blue);background:#eef2ff}
+    .lock-toggle{display:flex!important;align-items:flex-start;gap:10px;background:#eef2ff;border:1px solid #cdd8ff;padding:12px;border-radius:9px;margin-top:15px!important;cursor:pointer}
+    .lock-toggle input{width:18px;height:18px;margin-top:2px;flex-shrink:0}
+    .lock-toggle strong{display:block;font-size:11px;color:var(--ink)}
+    .lock-toggle small{display:block;font-weight:400;font-size:9px;color:#626b8c;margin-top:3px}
+    .submit{width:100%;margin-top:20px;background:linear-gradient(135deg,#2b54ff,#4c70ff);color:#fff;border:0;border-radius:8px;padding:14px;font:600 12px "DM Sans";display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+    .submit span{font-size:16px}
+    .profile-tools{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+    .tool-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .file-btn{display:inline-flex;align-items:center;margin:0!important}
+
+    /* TOAST */
+    .toast-container{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+    .toast{background:#15181c;color:#fff;padding:12px 16px;border-radius:10px;font:500 11px "DM Sans";box-shadow:0 14px 32px #14191e42;animation:toastIn .35s var(--ease);pointer-events:auto;border-left:3px solid var(--blue)}
+    .toast.warn{border-left-color:var(--orange)}
+    @keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+
+    .footer{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:36px;padding:16px 0;color:#9d9a90;font:8px var(--mono);letter-spacing:.6px}
+
+    @media(max-width:1000px){
+      .layout{grid-template-columns:185px 1fr}
+      .content{padding:32px 4%}
+      .rail{padding-left:15px}
+      .overview-hero{grid-template-columns:1.2fr 1fr}
+      .transaction-summary{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:720px){
+      .topbar{height:66px;padding:0 14px}
+      .top-date,.user-chip-copy{display:none}
+      .wordmark{font-size:19px}
+      .top-right{gap:7px}
+      .user-chip{margin-left:0;padding:2px}
+      .add-btn{padding:10px 12px}
+      .layout{display:block}
+      .rail{position:fixed;z-index:25;bottom:0;left:0;right:0;top:auto;height:calc(64px + env(safe-area-inset-bottom));background:rgba(255,254,250,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:0;border-top:1px solid var(--line);padding:4px 6px env(safe-area-inset-bottom);display:flex;flex-direction:row;justify-content:space-around}
+      .rail-label,.rail-bottom{display:none}
+      .nav-item{flex:1;display:flex;flex-direction:column;gap:2px;justify-content:center;align-items:center;margin:0;padding:4px 0;font-size:8px}
+      .nav-item:hover{transform:none}
+      .nav-item.active::before{display:none}
+      .nav-item .nav-ico{font-size:16px}
+      .nav-item kbd{display:none}
+      .content{padding:22px 15px calc(92px + env(safe-area-inset-bottom))}
+      .page-head{align-items:flex-start;gap:8px;flex-wrap:wrap}
+      .page-head h1{font-size:31px;letter-spacing:-1.4px}
+      .overview-hero,.lower-grid,.pulse-grid,.account-summary,.accounts-grid,.budget-grid,.goals-grid{grid-template-columns:1fr}
+      .vault-ring-wrap{width:74px;height:74px}
+      .vault-ring-wrap svg{width:74px;height:74px}
+      .transaction-summary{grid-template-columns:repeat(2,1fr);gap:8px}
+      .form-two,.switch-type.three{grid-template-columns:1fr}
+      dialog input,dialog select{font-size:16px}
+      .toast-container{bottom:calc(76px + env(safe-area-inset-bottom));right:14px;left:14px}
+      .footer{flex-wrap:wrap;gap:8px}
+      .footer span:nth-child(2){display:none}
+    }
+    @media print{
+      body{background:#fff}
+      .bg-ambient,#fxCanvas,.topbar,.rail,.head-actions,.add-btn,.soft-btn,.link-btn,.filters,.delete,.footer,.chip-action,.toast-container{display:none!important}
+      .layout{display:block}
+      .content{padding:0}
+      .page{display:none!important}
+      .page.active{display:block!important}
+      .net-card,.transaction-summary>div,.budget-hero,.goal-intro,.acc-sum-card{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .empty-state{display:none!important}
+    }
+  </style>
+</head>
+<body>
+<div class="bg-ambient" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<canvas id="fxCanvas"></canvas>
+
+<div class="app">
+  <header class="topbar">
+    <a class="wordmark" href="#" id="logoHome" aria-label="Moneta">
+      <span class="logo-shape">M</span>
+      <span>moneta<span class="dot">.</span><small id="topSpaceName">PERSONAL MONEY SPACE</small></span>
+    </a>
+    <div class="top-date"><span class="live-dot"></span><span id="today"></span></div>
+    <div class="top-right">
+      <button class="round-btn" id="printBtn" title="Cetak laporan">↗</button>
+      <button class="add-btn" id="addTop">＋ <span>Catat uang</span></button>
+      <button class="user-chip" id="profileBtn" type="button" title="Ubah nama &amp; pengaturan">
+        <span id="userInitials">KM</span>
+        <div class="user-chip-copy">
+          <b id="userNameLabel">Kamu</b>
+          <small>✎ Ubah nama</small>
+        </div>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="rail">
+      <div class="rail-label">WORKSPACE</div>
+      <button class="nav-item active" data-page="overview"><span class="nav-ico">◫</span><span>Ringkasan</span><kbd>01</kbd></button>
+      <button class="nav-item" data-page="accounts"><span class="nav-ico">🏦</span><span>Bank</span><kbd>02</kbd></button>
+      <button class="nav-item" data-page="transactions"><span class="nav-ico">↔</span><span>Transaksi</span><kbd>03</kbd></button>
+      <button class="nav-item" data-page="budget"><span class="nav-ico">◷</span><span>Anggaran</span><kbd>04</kbd></button>
+      <button class="nav-item" data-page="goals"><span class="nav-ico">✳</span><span>Target</span><kbd>05</kbd></button>
+
+      <div class="rail-bottom">
+        <div class="rail-card">
+          <span class="rail-star">✳</span>
+          <b>Pay yourself first</b>
+          <p>Pisahkan tabungan ke brankas bank yang tidak disentuh sebelum uang habis terpakai.</p>
+          <span class="rail-index">NOTE NO. 001</span>
+        </div>
+        <div class="rail-footer">MONETA STUDIO<br>MADE FOR YOUR NEXT CHAPTER.</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- 01 RINGKASAN -->
+      <section class="page active" id="page-overview">
+        <div class="page-head anim-block" style="--d:0">
+          <div>
+            <div class="kicker">YOUR FINANCIAL OVERVIEW <span>— 01 / 05</span></div>
+            <h1>Halo <i id="heroName">Kamu</i>, uangmu <i>ceritamu.</i></h1>
+            <p class="intro">Pisahkan uang harian dan tabungan bank yang tidak disentuh agar makin terarah.</p>
+          </div>
+          <div class="head-actions">
+            <button class="soft-btn" id="quickProfileBtn">✎ Kasih Nama</button>
+            <button class="soft-btn" id="overviewPrint">↓ Export / Print</button>
+          </div>
+        </div>
+
+        <div class="overview-hero anim-block" style="--d:1">
+          <div class="net-card" id="heroVaultCard">
+            <div class="card-top">
+              <span class="label-white">TOTAL KEKAYAAN (SEMUA BANK)</span>
+              <span class="chip-live">● LIVE VAULT</span>
+            </div>
+            <div class="hero-main-row">
+              <div class="net-amount" id="balance">Rp 0</div>
+              <div class="vault-ring-wrap" title="Persentase dana yang aman di Tabungan Tidak Disentuh">
+                <svg viewBox="0 0 86 86">
+                  <defs>
+                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#6b8eff"/>
+                      <stop offset="100%" stop-color="#ff8c61"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-bg" cx="43" cy="43" r="36"></circle>
+                  <circle class="ring-fg" id="vaultRingFg" cx="43" cy="43" r="36"></circle>
+                </svg>
+                <div class="ring-center">
+                  <b id="vaultPctLabel">0%</b>
+                  <small>AMAN</small>
+                </div>
+              </div>
+            </div>
+            <div class="balance-split">
+              <div class="split-pill">
+                <span>⚡ Siap Pakai (Aktif)</span>
+                <b id="activeBalance">Rp 0</b>
+              </div>
+              <div class="split-pill locked-pill">
+                <span>🔒 Tabungan Tidak Disentuh</span>
+                <b id="lockedBalance">Rp 0</b>
+              </div>
+            </div>
+            <div class="net-foot">
+              <span>Akumulasi seluruh rekening bank &amp; brankas tabunganmu</span>
+              <span class="arrow-deco">↗</span>
+            </div>
+            <div class="abstract-circle"></div>
+          </div>
+
+          <div class="flow-card">
+            <div class="flow-title"><span>ARUS UANG</span><span class="period">BULAN INI ↘</span></div>
+            <div class="flow-row">
+              <div class="flow-icon in">↙</div>
+              <div class="flow-copy"><small>PEMASUKAN</small><b id="income">Rp 0</b></div>
+              <span class="flow-mark">+</span>
+            </div>
+            <div class="flow-row">
+              <div class="flow-icon out">↗</div>
+              <div class="flow-copy"><small>PENGELUARAN MURNI</small><b id="expense">Rp 0</b></div>
+              <span class="flow-mark minus">−</span>
+            </div>
+            <div class="flow-row">
+              <div class="flow-icon save">🛡</div>
+              <div class="flow-copy"><small>BAYAR DIRI SENDIRI (NABUNG)</small><b id="savedMonth">Rp 0</b></div>
+              <span class="flow-mark save">★</span>
+            </div>
+            <div class="flow-divider"></div>
+            <div class="flow-net"><span>SISA ARUS BERSIH BULAN INI</span><b id="netMonth">Rp 0</b></div>
+          </div>
+        </div>
+
+        <div class="section-line anim-block" style="--d:2">
+          <div>
+            <span class="section-no">A.</span><h2>Rekening &amp; Brankas Bank</h2>
+            <p>Saldo tiap bank terpisah rapi. Klik untuk melihat mutasi bank tersebut.</p>
+          </div>
+          <div class="inline-actions">
+            <button class="link-btn" id="quickAddSaveBtn">🛡 Setor ke Tabungan</button>
+            <button class="link-btn" data-goto="accounts">Kelola semua bank ↗</button>
+          </div>
+        </div>
+        <div class="bank-strip anim-block" style="--d:3" id="overviewBankStrip"></div>
+
+        <div class="section-line anim-block" style="--d:4">
+          <div>
+            <span class="section-no">B.</span><h2>Financial pulse</h2>
+            <p>Ke mana uangmu bergerak secara keseluruhan.</p>
+          </div>
+          <span class="tiny-note">RINGKASAN OTOMATIS</span>
+        </div>
+        <div class="pulse-grid anim-block" style="--d:4">
+          <div class="pulse-card"><div class="pulse-head"><span>01 / PEMASUKAN TOTAL</span><span class="pulse-symbol green">↙</span></div><b id="totalIncome">Rp 0</b><small>Akumulasi seluruh pemasukan</small></div>
+          <div class="pulse-card"><div class="pulse-head"><span>02 / PENGELUARAN TOTAL</span><span class="pulse-symbol orange">↗</span></div><b id="totalExpense">Rp 0</b><small>Belanja &amp; kebutuhan (di luar setor tabungan)</small></div>
+          <div class="pulse-card"><div class="pulse-head"><span>03 / RASIO TABUNGAN</span><span class="pulse-symbol blue">✳</span></div><b id="savingRate">0%</b><small>Porsi dana yang aman / belum terpakai</small></div>
+        </div>
+
+        <div class="lower-grid anim-block" style="--d:5">
+          <div class="white-panel recent-panel">
+            <div class="panel-title"><div><span class="section-no">C.</span><h2>Aktivitas terakhir</h2></div><button class="link-btn" data-goto="transactions">Lihat semua ↗</button></div>
+            <div id="recentList" class="recent-list"></div>
+            <div id="recentEmpty" class="empty-mini">Belum ada catatan. Mulai dari satu transaksi kecil.</div>
+          </div>
+          <div class="budget-preview">
+            <div class="panel-title"><div><span class="section-no">D.</span><h2>Budget check</h2></div><button class="link-btn" data-goto="budget">Detail ↗</button></div>
+            <div id="budgetPreview"></div>
+            <div class="budget-note">Jaga pengeluaran tetap selaras dengan prioritasmu.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 BANK & BRANKAS -->
+      <section class="page" id="page-accounts">
+        <div class="page-head anim-block" style="--d:0">
+          <div>
+            <div class="kicker">MULTI-BANK &amp; VAULT <span>— 02 / 05</span></div>
+            <h1>Pisahkan bank, <i>amankan tabungan.</i></h1>
+            <p class="intro">Buat kantong khusus tiap bank (BNI, BCA, Mandiri, dll) dan kunci tabungan yang tidak boleh disentuh.</p>
+          </div>
+          <div class="head-actions">
+            <button class="soft-btn" id="openSaveTransferBtn">🛡 Bayar Diri Sendiri</button>
+            <button class="add-btn" id="addAccountBtn">＋ Tambah Bank</button>
+          </div>
+        </div>
+
+        <div class="account-summary anim-block" style="--d:1">
+          <div class="acc-sum-card dark">
+            <small>TOTAL SEMUA BANK</small>
+            <b id="accSumTotal">Rp 0</b>
+            <span id="accSumCount">0 rekening terdaftar</span>
+          </div>
+          <div class="acc-sum-card blue">
+            <small>🔒 TABUNGAN TIDAK DISENTUH</small>
+            <b id="accSumLocked">Rp 0</b>
+            <span>Brankas aman khusus simpanan</span>
+          </div>
+          <div class="acc-sum-card light">
+            <small>⚡ SALDO AKTIF / HARIAN</small>
+            <b id="accSumActive">Rp 0</b>
+            <span>Bebas dipakai untuk transaksi harian</span>
+          </div>
+        </div>
+
+        <div class="section-line anim-block" style="--d:2">
+          <div><span class="section-no">E.</span><h2>Daftar Rekening &amp; Tabungan</h2><p>Gunakan tombol kunci untuk menandai rekening mana yang pantang disentuh.</p></div>
+          <span class="tiny-note">TERPISAH PER BANK</span>
+        </div>
+        <div class="accounts-grid anim-block" style="--d:3" id="accountsGrid"></div>
+      </section>
+
+      <!-- 03 TRANSAKSI -->
+      <section class="page" id="page-transactions">
+        <div class="page-head anim-block" style="--d:0">
+          <div>
+            <div class="kicker">TRACK EVERY MOVE <span>— 03 / 05</span></div>
+            <h1>Setiap rupiah <i>tercatat.</i></h1>
+            <p class="intro">Catat pemasukan, pengeluaran, maupun setoran tabungan ke bank tertentu.</p>
+          </div>
+          <button class="add-btn" id="addTransaction">＋ Catat transaksi</button>
+        </div>
+
+        <div class="transaction-summary anim-block" style="--d:1">
+          <div><small>PEMASUKAN</small><b id="txIncome">Rp 0</b></div>
+          <div><small>PENGELUARAN</small><b id="txExpense">Rp 0</b></div>
+          <div><small>SETOR TABUNGAN</small><b id="txSaved">Rp 0</b></div>
+          <div><small>SELISIH BERSIH</small><b id="txDifference">Rp 0</b></div>
+        </div>
+
+        <div class="white-panel table-panel anim-block" style="--d:2">
+          <div class="table-toolbar">
+            <div><span class="section-no">F.</span><h2>Ledger transaksi</h2><p>Filter berdasarkan jenis, bank tujuan, atau bulan.</p></div>
+            <div class="filters">
+              <select id="accountFilter"><option value="all">Semua bank</option></select>
+              <select id="typeFilter">
+                <option value="all">Semua jenis</option>
+                <option value="in">Pemasukan</option>
+                <option value="out">Pengeluaran</option>
+                <option value="save">Bayar Diri Sendiri (Nabung)</option>
+              </select>
+              <input type="month" id="monthFilter">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>DETAIL TRANSAKSI</th>
+                  <th>BANK / REKENING</th>
+                  <th>KATEGORI</th>
+                  <th>TANGGAL</th>
+                  <th>JENIS</th>
+                  <th>NOMINAL</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="txRows"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="txEmpty">
+            <span>✳</span>
+            <b>Belum ada transaksi</b>
+            <p>Setiap perjalanan finansial dimulai dari catatan pertama.</p>
+            <button class="add-btn" id="emptyTx">＋ Tambah transaksi</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 ANGGARAN -->
+      <section class="page" id="page-budget">
+        <div class="page-head anim-block" style="--d:0">
+          <div>
+            <div class="kicker">SPEND WITH INTENTION <span>— 04 / 05</span></div>
+            <h1>Rencanakan. <i>Kendalikan.</i></h1>
+            <p class="intro">Beri batas pada pengeluaran bulanan, tanpa mengganggu uang tabunganmu.</p>
+          </div>
+          <button class="add-btn" id="addBudget">＋ Atur anggaran</button>
+        </div>
+
+        <div class="budget-hero anim-block" style="--d:1">
+          <div>
+            <span class="label-white">TOTAL BATAS ANGGARAN BULAN INI</span>
+            <b id="budgetTotal">Rp 0</b>
+            <small id="budgetUsedText">Belum ada anggaran yang dibuat.</small>
+          </div>
+          <div class="budget-hero-side">
+            <span>TERPAKAI</span>
+            <b id="budgetPercent">0%</b>
+            <div class="hero-track"><i id="budgetHeroBar"></i></div>
+          </div>
+          <div class="budget-orbit">◌</div>
+        </div>
+
+        <div class="section-line anim-block" style="--d:2">
+          <div><span class="section-no">G.</span><h2>Alokasi pengeluaran</h2><p>Pantau penggunaan uang berdasarkan kategori pengeluaran murni.</p></div>
+          <span class="tiny-note">RESET SESUAI BULAN</span>
+        </div>
+        <div class="budget-grid anim-block" style="--d:3" id="budgetGrid"></div>
+        <div class="empty-state" id="budgetEmpty">
+          <span>✳</span>
+          <b>Belum ada anggaran</b>
+          <p>Tetapkan batas bulanan agar pengeluaran tetap terkendali.</p>
+        </div>
+        <div class="budget-footnote">* Setoran tabungan (Bayar Diri Sendiri) tidak dihitung sebagai pemborosan anggaran.</div>
+      </section>
+
+      <!-- 05 TARGET -->
+      <section class="page" id="page-goals">
+        <div class="page-head anim-block" style="--d:0">
+          <div>
+            <div class="kicker">SAVE FOR WHAT MATTERS <span>— 05 / 05</span></div>
+            <h1>Tujuan besar, <i>langkah nyata.</i></h1>
+            <p class="intro">Ubah keinginan menjadi target yang bisa kamu ukur dan capai bersama bank pilihanmu.</p>
+          </div>
+          <button class="add-btn" id="addGoal">＋ Buat target</button>
+        </div>
+
+        <div class="goal-intro anim-block" style="--d:1">
+          <div>
+            <span class="label-white">TOTAL TARGET TABUNGAN</span>
+            <b id="goalTotal">Rp 0</b>
+            <small id="goalSub">Mulai susun tujuan finansial pertamamu.</small>
+          </div>
+          <div class="goal-graphic">✳<span>YOUR<br>NEXT<br>CHAPTER</span></div>
+        </div>
+
+        <div class="section-line anim-block" style="--d:2">
+          <div><span class="section-no">H.</span><h2>Wishlist finansial</h2><p>Setiap target punya progresnya sendiri.</p></div>
+        </div>
+        <div class="goals-grid anim-block" style="--d:3" id="goalsGrid"></div>
+        <div class="empty-state" id="goalEmpty">
+          <span>✳</span>
+          <b>Belum ada target tabungan</b>
+          <p>Apa hal pertama yang ingin kamu wujudkan?</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>MONETA © 2026</span>
+        <span>BE INTENTIONAL WITH EVERY RUPIAH.</span>
+        <span>PRIVATE FINANCE SPACE · LOCAL DATA</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- DIALOG TRANSAKSI -->
+<dialog id="txDialog">
+  <form id="txForm">
+    <div class="dialog-top">
+      <div><span class="kicker">NEW ENTRY / LEDGER</span><h2>Catat transaksi<span>.</span></h2></div>
+      <button type="button" class="x-btn" data-close="txDialog">×</button>
+    </div>
+
+    <div class="switch-type three">
+      <button type="button" class="selected" data-type="in">↙ Pemasukan</button>
+      <button type="button" data-type="out">↗ Pengeluaran</button>
+      <button type="button" data-type="save">🛡 Nabung</button>
+    </div>
+    <input type="hidden" id="txType" value="in">
+
+    <div id="txHint" class="form-hint">Catat uang masuk ke rekening bank pilihanmu.</div>
+
+    <label id="txNameLabel">Nama transaksi</label>
+    <input id="txName" required placeholder="Contoh: Gaji bulanan / Bonus proyek">
+
+    <div class="form-two">
+      <div>
+        <label id="txAccountLabel">Masuk ke Bank / Rekening</label>
+        <select id="txAccount" required></select>
+      </div>
+      <div id="txToAccountWrap" hidden>
+        <label>Simpan ke Bank Tabungan</label>
+        <select id="txToAccount"></select>
+      </div>
+      <div id="txCategoryWrap">
+        <label>Kategori</label>
+        <select id="txCategory">
+          <option>Gaji / Uang saku</option>
+          <option>Tabungan</option>
+          <option>Bonus / Hadiah</option>
+          <option>Makanan</option>
+          <option>Transportasi</option>
+          <option>Belanja</option>
+          <option>Tagihan</option>
+          <option>Hiburan</option>
+          <option>Pendidikan</option>
+          <option>Kesehatan</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="lockedWarning" class="warn-banner" hidden>
+      ⚠️ Rekening ini bertanda <strong>Tabungan Tidak Disentuh</strong>. Pastikan ini benar-benar darurat!
+    </div>
+
+    <div class="form-two">
+      <div><label>Nominal (Rupiah)</label><input id="txAmount" type="number" min="1" required placeholder="150000"></div>
+      <div><label>Tanggal</label><input id="txDate" type="date" required></div>
+    </div>
+
+    <button class="submit" type="submit">Simpan ke ledger <span>↗</span></button>
+  </form>
+</dialog>
+
+<!-- DIALOG BANK / REKENING -->
+<dialog id="accountDialog">
+  <form id="accountForm">
+    <div class="dialog-top">
+      <div><span class="kicker">BANK &amp; SAVINGS VAULT</span><h2 id="accountDialogTitle">Tambah bank<span>.</span></h2></div>
+      <button type="button" class="x-btn" data-close="accountDialog">×</button>
+    </div>
+    <input type="hidden" id="accEditId">
+
+    <label>Pilih Bank / Dompet Cepat</label>
+    <div class="bank-presets" id="bankPresets">
+      <button type="button" class="preset-pill" data-bank="BNI" data-color="#f05a28">BNI</button>
+      <button type="button" class="preset-pill" data-bank="BCA" data-color="#005baa">BCA</button>
+      <button type="button" class="preset-pill" data-bank="BRI" data-color="#00529c">BRI</button>
+      <button type="button" class="preset-pill" data-bank="Mandiri" data-color="#003d79">Mandiri</button>
+      <button type="button" class="preset-pill" data-bank="BSI" data-color="#00a39d">BSI</button>
+      <button type="button" class="preset-pill" data-bank="SeaBank" data-color="#ff6200">SeaBank</button>
+      <button type="button" class="preset-pill" data-bank="Bank Jago" data-color="#6c2bd9">Jago</button>
+      <button type="button" class="preset-pill" data-bank="GoPay" data-color="#00aed6">GoPay</button>
+      <button type="button" class="preset-pill" data-bank="DANA" data-color="#118eea">DANA</button>
+      <button type="button" class="preset-pill" data-bank="Tunai" data-color="#3c875c">Tunai</button>
+    </div>
+
+    <div class="form-two">
+      <div><label>Nama Bank / Platform</label><input id="accBank" required placeholder="Contoh: BNI"></div>
+      <div><label>Warna Kartu</label><input id="accColor" type="color" value="#f05a28" class="color-input"></div>
+    </div>
+
+    <label>Nama Khusus Tabungan / Rekening</label>
+    <input id="accName" required placeholder="Contoh: BNI Khusus Tabungan Tidak Disentuh">
+
+    <div class="form-two">
+      <div><label>Saldo Awal (Rp)</label><input id="accInitial" type="number" min="0" value="0" required></div>
+      <div><label>Catatan Singkat</label><input id="accNote" placeholder="Contoh: Dana darurat"></div>
+    </div>
+
+    <label class="lock-toggle">
+      <input type="checkbox" id="accLocked">
+      <span>
+        <strong>🔒 Tandai sebagai Tabungan Tidak Disentuh</strong>
+        <small>Saldo akan dipisahkan dari uang belanja harian agar tidak ikut terpakai.</small>
+      </span>
+    </label>
+
+    <button class="submit" type="submit">Simpan rekening bank <span>↗</span></button>
+  </form>
+</dialog>
+
+<!-- DIALOG ANGGARAN -->
+<dialog id="budgetDialog">
+  <form id="budgetForm">
+    <div class="dialog-top"><div><span class="kicker">MONTHLY PLAN / BUDGET</span><h2>Atur anggaran<span>.</span></h2></div><button type="button" class="x-btn" data-close="budgetDialog">×</button></div>
+    <label>Kategori anggaran</label>
+    <select id="budgetCategory">
+      <option>Makanan</option><option>Transportasi</option><option>Belanja</option>
+      <option>Tagihan</option><option>Hiburan</option><option>Pendidikan</option>
+      <option>Kesehatan</option><option>Lainnya</option>
+    </select>
+    <label>Batas anggaran (Rupiah)</label>
+    <input id="budgetAmount" type="number" min="1" required placeholder="500000">
+    <button class="submit">Simpan anggaran <span>↗</span></button>
+  </form>
+</dialog>
+
+<!-- DIALOG TARGET -->
+<dialog id="goalDialog">
+  <form id="goalForm">
+    <div class="dialog-top"><div><span class="kicker">FUTURE FUND / GOAL</span><h2>Buat target<span>.</span></h2></div><button type="button" class="x-btn" data-close="goalDialog">×</button></div>
+    <label>Nama target</label>
+    <input id="goalName" required placeholder="Contoh: Laptop baru / Dana nikah">
+    <div class="form-two">
+      <div><label>Target dana (Rp)</label><input id="goalTarget" type="number" min="1" required placeholder="7000000"></div>
+      <div><label>Sudah terkumpul (Rp)</label><input id="goalCurrent" type="number" min="0" value="0"></div>
+    </div>
+    <label>Simpan di Bank (Opsional)</label>
+    <select id="goalAccount"></select>
+    <button class="submit">Simpan target <span>↗</span></button>
+  </form>
+</dialog>
+
+<!-- DIALOG TAMBAH PROGRES TARGET -->
+<dialog id="goalDepositDialog">
+  <form id="goalDepositForm">
+    <div class="dialog-top"><div><span class="kicker">GOAL PROGRESS</span><h2 id="goalDepositTitle">Tambah tabungan<span>.</span></h2></div><button type="button" class="x-btn" data-close="goalDepositDialog">×</button></div>
+    <input type="hidden" id="goalDepositId">
+    <label>Nominal tambahan (Rp)</label>
+    <input id="goalDepositAmount" type="number" min="1" required placeholder="250000">
+    <button class="submit">Tambah progres <span>↗</span></button>
+  </form>
+</dialog>
+
+<!-- DIALOG PROFIL / KASIH NAMA & BACKUP -->
+<dialog id="profileDialog">
+  <form id="profileForm">
+    <div class="dialog-top"><div><span class="kicker">PERSONALIZE SPACE</span><h2>Atur namamu<span>.</span></h2></div><button type="button" class="x-btn" data-close="profileDialog">×</button></div>
+    <label>Nama Kamu (Tampil di Dashboard &amp; Profil)</label>
+    <input id="profName" required placeholder="Contoh: Budi Santoso">
+    <label>Nama Ruang Keuangan</label>
+    <input id="profSpace" required placeholder="Contoh: TABUNGAN MASA DEPAN">
+    <button class="submit" type="submit">Simpan identitas <span>↗</span></button>
+  </form>
+  <div class="profile-tools">
+    <div class="kicker">DATA &amp; BACKUP LOKAL</div>
+    <div class="tool-row">
+      <button type="button" class="soft-btn" id="exportJsonBtn">↓ Export JSON</button>
+      <label class="soft-btn file-btn">↑ Import JSON<input type="file" id="importJsonInput" accept="application/json" hidden></label>
+      <button type="button" class="soft-btn danger" id="resetDataBtn">⟲ Reset</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "moneta_finance_v2";
+
+  const DEFAULT_DATA = {
+    profile: { name: "Kamu", spaceName: "PERSONAL MONEY SPACE" },
+    accounts: [
+      { id: "acc-bni-vault", name: "BNI — Tabungan Tidak Disentuh", bank: "BNI", color: "#f05a28", initialBalance: 0, locked: true, note: "Khusus simpanan aman, pantang disentuh" },
+      { id: "acc-daily", name: "BCA — Dompet Harian", bank: "BCA", color: "#005baa", initialBalance: 0, locked: false, note: "Untuk makan, transport & kebutuhan harian" }
+    ],
+    transactions: [],
+    budgets: [],
+    goals: []
+  };
+
+  function cloneDefault() {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+
+  let state = loadState();
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return cloneDefault();
+      const parsed = JSON.parse(raw);
+      return {
+        profile: { ...DEFAULT_DATA.profile, ...(parsed.profile || {}) },
+        accounts: Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : cloneDefault().accounts,
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+        budgets: Array.isArray(parsed.budgets) ? parsed.budgets : [],
+        goals: Array.isArray(parsed.goals) ? parsed.goals : []
+      };
+    } catch {
+      return cloneDefault();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function uid(prefix = "id") {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  function esc(str = "") {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function formatRp(num) {
+    const val = Math.round(Number(num) || 0);
+    return `${val < 0 ? "-" : ""}Rp ${Math.abs(val).toLocaleString("id-ID")}`;
+  }
+
+  function getTodayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function getCurrentMonth() {
+    return getTodayISO().slice(0, 7);
+  }
+
+  function formatDateID(iso) {
+    if (!iso) return "-";
+    const [y, m, d] = iso.split("-");
+    const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    return `${Number(d)} ${months[Number(m) - 1] || m} ${y}`;
+  }
+
+  function getInitials(name = "KM") {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "KM";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function showToast(msg, isWarn = false) {
+    const container = $("#toastContainer");
+    const el = document.createElement("div");
+    el.className = `toast${isWarn ? " warn" : ""}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(8px)";
+      el.style.transition = "all .25s ease";
+      setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+
+  // EFEK PARTIKEL KEMBANG API SAAT BERHASIL NABUNG
+  function launchSparkles() {
+    const canvas = $("#fxCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ["#2b54ff", "#ff6b3d", "#3d9466", "#f4b942", "#7998ff"];
+    const particles = Array.from({ length: 42 }, () => {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2.5 + Math.random() * 6.5;
+      return {
+        x: canvas.width * 0.5,
+        y: canvas.height * 0.38,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2.5,
+        size: 3 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1
+      };
+    });
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.life -= 0.022;
+        if (p.life > 0) {
+          alive = true;
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (alive) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // EFEK TILT 3D KARTU SALDO UTAMA
+  const heroCard = $("#heroVaultCard");
+  if (heroCard) {
+    heroCard.addEventListener("pointermove", (e) => {
+      if (window.innerWidth < 720) return;
+      const r = heroCard.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      heroCard.style.setProperty("--mx", `${x * 100}%`);
+      heroCard.style.setProperty("--my", `${y * 100}%`);
+      heroCard.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 6}deg) rotateY(${(x - 0.5) * 6}deg)`;
+    });
+    heroCard.addEventListener("pointerleave", () => {
+      heroCard.style.transform = "";
+    });
+  }
+
+  // ANIMASI ANGKA BERJALAN
+  const animatedNumbers = new WeakMap();
+  function animateRp(el, targetValue) {
+    if (!el) return;
+    const end = Math.round(Number(targetValue) || 0);
+    const start = animatedNumbers.has(el) ? animatedNumbers.get(el) : end;
+    animatedNumbers.set(el, end);
+    if (start === end) {
+      el.textContent = formatRp(end);
+      return;
+    }
+    const duration = 520;
+    const t0 = performance.now();
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatRp(start + (end - start) * eased);
+      if (p < 1) requestAnimationFrame(frame);
+      else el.textContent = formatRp(end);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function getAccount(id) {
+    return state.accounts.find((a) => a.id === id);
+  }
+
+  function getAccountBalance(accountId) {
+    const acc = getAccount(accountId);
+    if (!acc) return 0;
+    let bal = Number(acc.initialBalance) || 0;
+    for (const tx of state.transactions) {
+      const amt = Number(tx.amount) || 0;
+      if (tx.type === "in" && tx.accountId === accountId) bal += amt;
+      if (tx.type === "out" && tx.accountId === accountId) bal -= amt;
+      if (tx.type === "save") {
+        if (tx.accountId === accountId) bal -= amt;
+        if (tx.toAccountId === accountId) bal += amt;
+      }
+    }
+    return bal;
+  }
+
+  function getTotals() {
+    let totalBalance = 0, activeBalance = 0, lockedBalance = 0;
+    for (const acc of state.accounts) {
+      const b = getAccountBalance(acc.id);
+      totalBalance += b;
+      if (acc.locked) lockedBalance += b;
+      else activeBalance += b;
+    }
+    const currMonth = getCurrentMonth();
+    let monthIncome = 0, monthExpense = 0, monthSaved = 0, totalIncome = 0, totalExpense = 0;
+    for (const tx of state.transactions) {
+      const amt = Number(tx.amount) || 0;
+      const inCurrMonth = (tx.date || "").startsWith(currMonth);
+      if (tx.type === "in") {
+        totalIncome += amt;
+        if (inCurrMonth) monthIncome += amt;
+      } else if (tx.type === "out") {
+        totalExpense += amt;
+        if (inCurrMonth) monthExpense += amt;
+      } else if (tx.type === "save" && inCurrMonth) {
+        monthSaved += amt;
+      }
+    }
+    const netMonth = monthIncome - monthExpense;
+    const savingRate = totalIncome > 0 ? Math.max(0, Math.round(((totalIncome - totalExpense) / totalIncome) * 100)) : 0;
+    const vaultRatio = totalBalance > 0 ? Math.max(0, Math.min(100, Math.round((lockedBalance / totalBalance) * 100))) : 0;
+    return { totalBalance, activeBalance, lockedBalance, monthIncome, monthExpense, monthSaved, netMonth, totalIncome, totalExpense, savingRate, vaultRatio };
+  }
+
+  function switchPage(pageId) {
+    $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.page === pageId));
+    $$(".page").forEach((p) => {
+      p.classList.remove("active");
+      if (p.id === `page-${pageId}`) {
+        void p.offsetWidth;
+        p.classList.add("active");
+      }
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $$(".nav-item").forEach((btn) => btn.addEventListener("click", () => switchPage(btn.dataset.page)));
+  $$("[data-goto]").forEach((btn) => btn.addEventListener("click", () => switchPage(btn.dataset.goto)));
+  $("#logoHome").addEventListener("click", (e) => { e.preventDefault(); switchPage("overview"); });
+
+  function renderDate() {
+    $("#today").textContent = new Date().toLocaleDateString("id-ID", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric"
+    }).toUpperCase();
+  }
+
+  function renderProfile() {
+    const name = state.profile.name || "Kamu";
+    const space = state.profile.spaceName || "PERSONAL MONEY SPACE";
+    $("#userNameLabel").textContent = name;
+    $("#userInitials").textContent = getInitials(name);
+    $("#heroName").textContent = name;
+    $("#topSpaceName").textContent = space;
+  }
+
+  function renderOverview() {
+    const t = getTotals();
+    animateRp($("#balance"), t.totalBalance);
+    animateRp($("#activeBalance"), t.activeBalance);
+    animateRp($("#lockedBalance"), t.lockedBalance);
+
+    const circumference = 226.19;
+    $("#vaultRingFg").style.strokeDashoffset = String(circumference - (t.vaultRatio / 100) * circumference);
+    $("#vaultPctLabel").textContent = `${t.vaultRatio}%`;
+
+    animateRp($("#income"), t.monthIncome);
+    animateRp($("#expense"), t.monthExpense);
+    animateRp($("#savedMonth"), t.monthSaved);
+    animateRp($("#netMonth"), t.netMonth);
+    animateRp($("#totalIncome"), t.totalIncome);
+    animateRp($("#totalExpense"), t.totalExpense);
+    $("#savingRate").textContent = `${t.savingRate}%`;
+
+    const strip = $("#overviewBankStrip");
+    strip.innerHTML = state.accounts.map((acc, idx) => `
+      <div class="mini-bank-card" style="--bank-color:${esc(acc.color)};--i:${idx}" data-filter-acc="${esc(acc.id)}">
+        <div class="mini-bank-top">
+          <span class="bank-badge">${esc(acc.bank)}</span>
+          <span class="lock-pill ${acc.locked ? "locked" : ""}">${acc.locked ? "🔒 Tidak Disentuh" : "⚡ Aktif"}</span>
+        </div>
+        <div class="mini-bank-name">${esc(acc.name)}</div>
+        <div class="mini-bank-bal">${formatRp(getAccountBalance(acc.id))}</div>
+        <div class="mini-bank-note">${esc(acc.note || "Klik untuk lihat mutasi bank ini")}</div>
+      </div>
+    `).join("");
+
+    strip.querySelectorAll("[data-filter-acc]").forEach((card) => {
+      card.addEventListener("click", () => {
+        $("#accountFilter").value = card.dataset.filterAcc;
+        renderTransactions();
+        switchPage("transactions");
+      });
+    });
+
+    const recentList = $("#recentList");
+    const recentEmpty = $("#recentEmpty");
+    const sorted = [...state.transactions].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 5);
+    if (!sorted.length) {
+      recentList.innerHTML = "";
+      recentEmpty.style.display = "block";
+    } else {
+      recentEmpty.style.display = "none";
+      recentList.innerHTML = sorted.map((tx) => {
+        const ico = tx.type === "in" ? "↙" : tx.type === "out" ? "↗" : "🛡";
+        const sign = tx.type === "in" ? "+" : tx.type === "out" ? "−" : "⇄ ";
+        const acc = getAccount(tx.accountId);
+        const toAcc = tx.toAccountId ? getAccount(tx.toAccountId) : null;
+        const bankDesc = tx.type === "save"
+          ? `${acc ? acc.bank : tx.accountLabel || "?"} → ${toAcc ? toAcc.bank : tx.toAccountLabel || "?"}`
+          : `${acc ? acc.bank : tx.accountLabel || "Rekening"}`;
+        return `
+          <div class="recent-row">
+            <div class="recent-icon">${ico}</div>
+            <div class="recent-info"><b>${esc(tx.name)}</b><small>${esc(bankDesc)} · ${formatDateID(tx.date)}</small></div>
+            <div class="recent-amount ${tx.type}">${sign}${formatRp(tx.amount)}</div>
+          </div>`;
+      }).join("");
+    }
+
+    const bp = $("#budgetPreview");
+    const currMonth = getCurrentMonth();
+    if (!state.budgets.length) {
+      bp.innerHTML = `<div class="empty-mini">Belum ada anggaran. Atur batas pengeluaranmu di menu Anggaran.</div>`;
+    } else {
+      bp.innerHTML = state.budgets.slice(0, 4).map((b) => {
+        const spent = state.transactions.filter((tx) => tx.type === "out" && tx.category === b.category && (tx.date || "").startsWith(currMonth)).reduce((s, tx) => s + Number(tx.amount || 0), 0);
+        const pct = Math.min(100, Math.round((spent / b.amount) * 100));
+        return `
+          <div class="budget-mini">
+            <div class="budget-mini-top"><span><b>${esc(b.category)}</b></span><span>${pct}% (${formatRp(spent)})</span></div>
+            <div class="track"><i style="width:${pct}%;${spent > b.amount ? "background:var(--orange)" : ""}"></i></div>
+          </div>`;
+      }).join("");
+    }
+  }
+
+  function renderAccounts() {
+    const t = getTotals();
+    animateRp($("#accSumTotal"), t.totalBalance);
+    animateRp($("#accSumLocked"), t.lockedBalance);
+    animateRp($("#accSumActive"), t.activeBalance);
+    $("#accSumCount").textContent = `${state.accounts.length} rekening terdaftar`;
+
+    const grid = $("#accountsGrid");
+    grid.innerHTML = state.accounts.map((acc, idx) => `
+      <div class="bank-card" style="--bank-color:${esc(acc.color)};--i:${idx}">
+        <div class="bank-card-head">
+          <div class="bank-card-id">
+            <div class="bank-avatar">${esc(acc.bank.slice(0, 4).toUpperCase())}</div>
+            <div><h3>${esc(acc.name)}</h3><small>${esc(acc.bank)} ${acc.note ? `· ${esc(acc.note)}` : ""}</small></div>
+          </div>
+          <span class="lock-pill ${acc.locked ? "locked" : ""}">${acc.locked ? "🔒 Tidak Disentuh" : "⚡ Aktif"}</span>
+        </div>
+        <div class="bank-card-bal"><span>SALDO REKENING</span><b>${formatRp(getAccountBalance(acc.id))}</b></div>
+        <div class="bank-card-actions">
+          <button class="chip-action primary" data-acc-save="${esc(acc.id)}">🛡 Nabung ke sini</button>
+          <button class="chip-action" data-acc-lock="${esc(acc.id)}">${acc.locked ? "🔓 Buka kunci" : "🔒 Kunci"}</button>
+          <button class="chip-action" data-acc-edit="${esc(acc.id)}">✎ Edit</button>
+          <button class="chip-action" data-acc-hist="${esc(acc.id)}">Mutasi</button>
+          <button class="chip-action del" data-acc-del="${esc(acc.id)}" title="Hapus bank">🗑</button>
+        </div>
+      </div>
+    `).join("");
+
+    grid.querySelectorAll("[data-acc-save]").forEach((btn) => btn.addEventListener("click", () => openTxDialog("save", btn.dataset.accSave)));
+    grid.querySelectorAll("[data-acc-lock]").forEach((btn) => btn.addEventListener("click", () => {
+      const acc = getAccount(btn.dataset.accLock);
+      if (!acc) return;
+      acc.locked = !acc.locked;
+      saveState();
+      renderAll();
+      showToast(acc.locked ? `🔒 ${acc.name} ditandai Tidak Disentuh` : `⚡ ${acc.name} menjadi Rekening Aktif`);
+    }));
+    grid.querySelectorAll("[data-acc-edit]").forEach((btn) => btn.addEventListener("click", () => openAccountDialog(btn.dataset.accEdit)));
+    grid.querySelectorAll("[data-acc-hist]").forEach((btn) => btn.addEventListener("click", () => {
+      $("#accountFilter").value = btn.dataset.accHist;
+      renderTransactions();
+      switchPage("transactions");
+    }));
+    grid.querySelectorAll("[data-acc-del]").forEach((btn) => btn.addEventListener("click", () => {
+      if (state.accounts.length <= 1) return showToast("Minimal harus menyisakan 1 rekening bank.", true);
+      const acc = getAccount(btn.dataset.accDel);
+      if (!acc || !confirm(`Hapus rekening "${acc.name}"? Riwayat transaksi lama tetap tersimpan di ledger.`)) return;
+      state.accounts = state.accounts.filter((a) => a.id !== acc.id);
+      saveState();
+      renderAll();
+      showToast(`Rekening ${acc.name} dihapus.`);
+    }));
+  }
+
+  function populateAccountSelects() {
+    const accFilter = $("#accountFilter");
+    const prevFilter = accFilter.value || "all";
+    accFilter.innerHTML = `<option value="all">Semua bank</option>` + state.accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.bank)} — ${esc(a.name)}</option>`).join("");
+    if ([...accFilter.options].some((o) => o.value === prevFilter)) accFilter.value = prevFilter;
+
+    const opts = state.accounts.map((a) => `<option value="${esc(a.id)}">${a.locked ? "🔒 " : "⚡ "}${esc(a.name)} (${formatRp(getAccountBalance(a.id))})</option>`).join("");
+    $("#txAccount").innerHTML = opts;
+    $("#txToAccount").innerHTML = opts;
+    $("#goalAccount").innerHTML = `<option value="">-- Tidak terikat bank khusus --</option>` + opts;
+
+    const lockedAcc = state.accounts.find((a) => a.locked);
+    if (lockedAcc) $("#txToAccount").value = lockedAcc.id;
+    const activeAcc = state.accounts.find((a) => !a.locked);
+    if (activeAcc) $("#txAccount").value = activeAcc.id;
+  }
+
+  function renderTransactions() {
+    const typeVal = $("#typeFilter").value;
+    const monthVal = $("#monthFilter").value;
+    const accVal = $("#accountFilter").value;
+
+    const filtered = state.transactions.filter((tx) => {
+      if (typeVal !== "all" && tx.type !== typeVal) return false;
+      if (monthVal && !(tx.date || "").startsWith(monthVal)) return false;
+      if (accVal !== "all" && tx.accountId !== accVal && tx.toAccountId !== accVal) return false;
+      return true;
+    }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+    let sumIn = 0, sumOut = 0, sumSave = 0;
+    for (const tx of filtered) {
+      const amt = Number(tx.amount) || 0;
+      if (tx.type === "in") sumIn += amt;
+      else if (tx.type === "out") sumOut += amt;
+      else if (tx.type === "save") sumSave += amt;
+    }
+    $("#txIncome").textContent = formatRp(sumIn);
+    $("#txExpense").textContent = formatRp(sumOut);
+    $("#txSaved").textContent = formatRp(sumSave);
+    $("#txDifference").textContent = formatRp(sumIn - sumOut);
+
+    const tbody = $("#txRows");
+    const empty = $("#txEmpty");
+    if (!filtered.length) {
+      tbody.innerHTML = "";
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+    tbody.innerHTML = filtered.map((tx) => {
+      const acc = getAccount(tx.accountId);
+      const toAcc = tx.toAccountId ? getAccount(tx.toAccountId) : null;
+      const accName = acc ? `${acc.bank} · ${acc.name}` : tx.accountLabel || "Rekening";
+      const accColor = acc ? acc.color : "#888";
+      let bankHtml = `<span class="bank-mini-tag" style="--bank-color:${esc(accColor)}"><i class="bank-mini-dot"></i>${esc(accName)}</span>`;
+      if (tx.type === "save") {
+        const toName = toAcc ? `${toAcc.bank} · ${toAcc.name}` : tx.toAccountLabel || "Tabungan";
+        bankHtml = `<span class="bank-mini-tag" style="--bank-color:${esc(toAcc ? toAcc.color : "#2b54ff")}"><i class="bank-mini-dot"></i>${esc(acc ? acc.bank : "Asal")} → ${esc(toName)}</span>`;
+      }
+      const pillLabel = tx.type === "in" ? "Pemasukan" : tx.type === "out" ? "Pengeluaran" : "Bayar Diri Sendiri";
+      const sign = tx.type === "in" ? "+" : tx.type === "out" ? "−" : "⇄ ";
+      return `
+        <tr>
+          <td>${esc(tx.name)}</td>
+          <td>${bankHtml}</td>
+          <td>${esc(tx.category || "Tabungan")}</td>
+          <td>${formatDateID(tx.date)}</td>
+          <td><span class="type-pill ${tx.type}">${pillLabel}</span></td>
+          <td class="amount-cell ${tx.type}">${sign}${formatRp(tx.amount)}</td>
+          <td><button class="delete" data-del-tx="${esc(tx.id)}" title="Hapus">×</button></td>
+        </tr>`;
+    }).join("");
+
+    tbody.querySelectorAll("[data-del-tx]").forEach((btn) => btn.addEventListener("click", () => {
+      state.transactions = state.transactions.filter((t) => t.id !== btn.dataset.delTx);
+      saveState();
+      renderAll();
+      showToast("Transaksi dihapus & saldo bank disesuaikan.");
+    }));
+  }
+
+  function renderBudgets() {
+    const currMonth = getCurrentMonth();
+    const totalBudget = state.budgets.reduce((s, b) => s + Number(b.amount || 0), 0);
+    let totalSpent = 0;
+    const grid = $("#budgetGrid");
+    const empty = $("#budgetEmpty");
+
+    if (!state.budgets.length) {
+      grid.innerHTML = "";
+      empty.hidden = false;
+      $("#budgetTotal").textContent = "Rp 0";
+      $("#budgetUsedText").textContent = "Belum ada anggaran yang dibuat.";
+      $("#budgetPercent").textContent = "0%";
+      $("#budgetHeroBar").style.width = "0%";
+      return;
+    }
+
+    empty.hidden = true;
+    grid.innerHTML = state.budgets.map((b) => {
+      const spent = state.transactions.filter((tx) => tx.type === "out" && tx.category === b.category && (tx.date || "").startsWith(currMonth)).reduce((s, tx) => s + Number(tx.amount || 0), 0);
+      totalSpent += spent;
+      const pct = Math.min(100, Math.round((spent / b.amount) * 100));
+      return `
+        <div class="budget-card ${spent > b.amount ? "over" : ""}">
+          <div class="budget-card-top">
+            <b>${esc(b.category)}</b>
+            <div class="budget-card-right"><span>${pct}% TERPAKAI</span><button class="delete" data-del-budget="${esc(b.id)}">×</button></div>
+          </div>
+          <div class="budget-amounts"><b>${formatRp(spent)}</b><small>dari batas ${formatRp(b.amount)}</small></div>
+          <div class="track"><i style="width:${pct}%"></i></div>
+        </div>`;
+    }).join("");
+
+    const totalPct = totalBudget > 0 ? Math.min(100, Math.round((totalSpent / totalBudget) * 100)) : 0;
+    $("#budgetTotal").textContent = formatRp(totalBudget);
+    $("#budgetUsedText").textContent = `Terpakai ${formatRp(totalSpent)} pada bulan ini.`;
+    $("#budgetPercent").textContent = `${totalPct}%`;
+    $("#budgetHeroBar").style.width = `${totalPct}%`;
+
+    grid.querySelectorAll("[data-del-budget]").forEach((btn) => btn.addEventListener("click", () => {
+      state.budgets = state.budgets.filter((b) => b.id !== btn.dataset.delBudget);
+      saveState();
+      renderAll();
+      showToast("Anggaran dihapus.");
+    }));
+  }
+
+  function renderGoals() {
+    const totalTarget = state.goals.reduce((s, g) => s + Number(g.target || 0), 0);
+    const totalCurrent = state.goals.reduce((s, g) => s + Number(g.current || 0), 0);
+    $("#goalTotal").textContent = formatRp(totalTarget);
+    $("#goalSub").textContent = state.goals.length ? `Terkumpul ${formatRp(totalCurrent)} dari ${state.goals.length} target.` : "Mulai susun tujuan finansial pertamamu.";
+
+    const grid = $("#goalsGrid");
+    const empty = $("#goalEmpty");
+    if (!state.goals.length) {
+      grid.innerHTML = "";
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+    grid.innerHTML = state.goals.map((g) => {
+      const pct = Math.min(100, Math.round(((g.current || 0) / g.target) * 100));
+      const acc = g.accountId ? getAccount(g.accountId) : null;
+      return `
+        <div class="goal-card">
+          <div class="goal-card-top">
+            <div class="goal-card-icon">✳</div>
+            <div class="goal-card-actions">
+              <button class="chip-action primary" data-goal-add="${esc(g.id)}">＋ Tambah Dana</button>
+              <button class="delete" data-del-goal="${esc(g.id)}">×</button>
+            </div>
+          </div>
+          <h3>${esc(g.name)}</h3>
+          <small>${acc ? `Disimpan di: ${esc(acc.bank)} · ${esc(acc.name)}` : "Target tabungan mandiri"}</small>
+          <div class="goal-card-foot"><span>Terkumpul <b>${formatRp(g.current)}</b></span><span>Target <b>${formatRp(g.target)}</b> (${pct}%)</span></div>
+          <div class="track"><i style="width:${pct}%"></i></div>
+        </div>`;
+    }).join("");
+
+    grid.querySelectorAll("[data-goal-add]").forEach((btn) => btn.addEventListener("click", () => {
+      const g = state.goals.find((x) => x.id === btn.dataset.goalAdd);
+      if (!g) return;
+      $("#goalDepositId").value = g.id;
+      $("#goalDepositTitle").innerHTML = `${esc(g.name)}<span>.</span>`;
+      $("#goalDepositAmount").value = "";
+      $("#goalDepositDialog").showModal();
+    }));
+    grid.querySelectorAll("[data-del-goal]").forEach((btn) => btn.addEventListener("click", () => {
+      state.goals = state.goals.filter((g) => g.id !== btn.dataset.delGoal);
+      saveState();
+      renderAll();
+      showToast("Target dihapus.");
+    }));
+  }
+
+  $$("[data-close]").forEach((btn) => btn.addEventListener("click", () => $(`#${btn.dataset.close}`).close()));
+
+  function setTxType(type) {
+    $("#txType").value = type;
+    $$(".switch-type button").forEach((b) => b.classList.toggle("selected", b.dataset.type === type));
+    const toWrap = $("#txToAccountWrap"), catWrap = $("#txCategoryWrap"), hint = $("#txHint"), accLabel = $("#txAccountLabel"), nameInput = $("#txName");
+    if (type === "save") {
+      toWrap.hidden = false; catWrap.hidden = true;
+      accLabel.textContent = "Ambil dari Rekening";
+      hint.textContent = "Bayar dirimu sendiri! Pindahkan uang ke bank tabungan (Tidak Disentuh) agar aman dari pengeluaran harian.";
+      nameInput.placeholder = "Contoh: Sisihkan tabungan BNI bulan ini";
+    } else if (type === "out") {
+      toWrap.hidden = true; catWrap.hidden = false;
+      accLabel.textContent = "Keluar dari Bank / Rekening";
+      hint.textContent = "Catat pengeluaran harian. Saldo rekening terkait akan otomatis berkurang.";
+      nameInput.placeholder = "Contoh: Makan siang / Bayar listrik";
+    } else {
+      toWrap.hidden = true; catWrap.hidden = false;
+      accLabel.textContent = "Masuk ke Bank / Rekening";
+      hint.textContent = "Catat uang masuk ke rekening bank pilihanmu.";
+      nameInput.placeholder = "Contoh: Gaji bulanan / Bonus";
+    }
+    checkLockedWarning();
+  }
+
+  function checkLockedWarning() {
+    const type = $("#txType").value;
+    const acc = getAccount($("#txAccount").value);
+    $("#lockedWarning").hidden = !(acc && acc.locked && (type === "out" || type === "save"));
+  }
+
+  $$(".switch-type button").forEach((btn) => btn.addEventListener("click", () => setTxType(btn.dataset.type)));
+  $("#txAccount").addEventListener("change", checkLockedWarning);
+
+  function openTxDialog(defaultType = "in", targetToAccId = null) {
+    populateAccountSelects();
+    $("#txForm").reset();
+    $("#txDate").value = getTodayISO();
+    setTxType(defaultType);
+    if (targetToAccId) $("#txToAccount").value = targetToAccId;
+    $("#txDialog").showModal();
+  }
+
+  $("#addTop").addEventListener("click", () => openTxDialog("in"));
+  $("#addTransaction").addEventListener("click", () => openTxDialog("in"));
+  $("#emptyTx").addEventListener("click", () => openTxDialog("in"));
+  $("#quickAddSaveBtn").addEventListener("click", () => openTxDialog("save"));
+  $("#openSaveTransferBtn").addEventListener("click", () => openTxDialog("save"));
+
+  $("#txForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const type = $("#txType").value;
+    const name = $("#txName").value.trim();
+    const amount = Number($("#txAmount").value);
+    const date = $("#txDate").value;
+    const accountId = $("#txAccount").value;
+    const toAccountId = $("#txToAccount").value;
+    const category = type === "save" ? "Tabungan" : $("#txCategory").value;
+    if (!name || amount <= 0 || !date || !accountId) return;
+    if (type === "save" && accountId === toAccountId) return showToast("Rekening asal dan bank tujuan tidak boleh sama.", true);
+
+    const srcAcc = getAccount(accountId);
+    const dstAcc = type === "save" ? getAccount(toAccountId) : null;
+    state.transactions.push({
+      id: uid("tx"), type, name, amount, date, category, accountId,
+      accountLabel: srcAcc ? `${srcAcc.bank} · ${srcAcc.name}` : "Rekening",
+      toAccountId: type === "save" ? toAccountId : null,
+      toAccountLabel: dstAcc ? `${dstAcc.bank} · ${dstAcc.name}` : null
+    });
+    saveState();
+    $("#txDialog").close();
+    renderAll();
+    if (type === "save") {
+      launchSparkles();
+      showToast(`🛡 Berhasil menyisihkan ${formatRp(amount)} ke ${dstAcc ? dstAcc.name : "tabungan"}!`);
+    } else {
+      showToast("Transaksi berhasil disimpan ke ledger.");
+    }
+  });
+
+  function openAccountDialog(editId = null) {
+    $("#accountForm").reset();
+    $("#accEditId").value = editId || "";
+    if (editId) {
+      const acc = getAccount(editId);
+      if (!acc) return;
+      $("#accountDialogTitle").innerHTML = `Edit rekening<span>.</span>`;
+      $("#accBank").value = acc.bank;
+      $("#accColor").value = acc.color || "#2b54ff";
+      $("#accName").value = acc.name;
+      $("#accInitial").value = acc.initialBalance || 0;
+      $("#accNote").value = acc.note || "";
+      $("#accLocked").checked = !!acc.locked;
+    } else {
+      $("#accountDialogTitle").innerHTML = `Tambah bank<span>.</span>`;
+      $("#accColor").value = "#f05a28";
+      $("#accLocked").checked = true;
+    }
+    $("#accountDialog").showModal();
+  }
+
+  $("#addAccountBtn").addEventListener("click", () => openAccountDialog());
+  $$("#bankPresets .preset-pill").forEach((pill) => pill.addEventListener("click", () => {
+    $("#accBank").value = pill.dataset.bank;
+    $("#accColor").value = pill.dataset.color;
+    if (!$("#accName").value.trim()) $("#accName").value = `${pill.dataset.bank} — Tabungan Khusus`;
+  }));
+
+  $("#accountForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const editId = $("#accEditId").value;
+    const bank = $("#accBank").value.trim();
+    const color = $("#accColor").value;
+    const name = $("#accName").value.trim();
+    const initialBalance = Number($("#accInitial").value) || 0;
+    const note = $("#accNote").value.trim();
+    const locked = $("#accLocked").checked;
+    if (!bank || !name) return;
+
+    if (editId) {
+      const acc = getAccount(editId);
+      if (acc) Object.assign(acc, { bank, color, name, initialBalance, note, locked });
+      showToast(`Rekening ${name} diperbarui.`);
+    } else {
+      state.accounts.push({ id: uid("acc"), bank, color, name, initialBalance, note, locked });
+      showToast(`🏦 ${name} berhasil ditambahkan!`);
+    }
+    saveState();
+    $("#accountDialog").close();
+    renderAll();
+  });
+
+  $("#addBudget").addEventListener("click", () => { $("#budgetForm").reset(); $("#budgetDialog").showModal(); });
+  $("#budgetForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const category = $("#budgetCategory").value;
+    const amount = Number($("#budgetAmount").value);
+    if (amount <= 0) return;
+    const existing = state.budgets.find((b) => b.category === category);
+    if (existing) existing.amount = amount;
+    else state.budgets.push({ id: uid("bdg"), category, amount });
+    saveState();
+    $("#budgetDialog").close();
+    renderAll();
+    showToast(`Anggaran ${category} disimpan.`);
+  });
+
+  $("#addGoal").addEventListener("click", () => { populateAccountSelects(); $("#goalForm").reset(); $("#goalDialog").showModal(); });
+  $("#goalForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("#goalName").value.trim();
+    const target = Number($("#goalTarget").value);
+    const current = Number($("#goalCurrent").value) || 0;
+    const accountId = $("#goalAccount").value || "";
+    if (!name || target <= 0) return;
+    state.goals.push({ id: uid("goal"), name, target, current, accountId });
+    saveState();
+    $("#goalDialog").close();
+    renderAll();
+    showToast(`Target "${name}" dibuat!`);
+  });
+
+  $("#goalDepositForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = $("#goalDepositId").value;
+    const amount = Number($("#goalDepositAmount").value);
+    const goal = state.goals.find((g) => g.id === id);
+    if (!goal || amount <= 0) return;
+    goal.current = (Number(goal.current) || 0) + amount;
+    saveState();
+    $("#goalDepositDialog").close();
+    renderAll();
+    launchSparkles();
+    showToast(`✳ Progres "${goal.name}" bertambah ${formatRp(amount)}!`);
+  });
+
+  function openProfileDialog() {
+    $("#profName").value = state.profile.name || "";
+    $("#profSpace").value = state.profile.spaceName || "PERSONAL MONEY SPACE";
+    $("#profileDialog").showModal();
+  }
+  $("#profileBtn").addEventListener("click", openProfileDialog);
+  $("#quickProfileBtn").addEventListener("click", openProfileDialog);
+
+  $("#profileForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.profile.name = $("#profName").value.trim() || "Kamu";
+    state.profile.spaceName = ($("#profSpace").value.trim() || "PERSONAL MONEY SPACE").toUpperCase();
+    saveState();
+    $("#profileDialog").close();
+    renderAll();
+    showToast(`Nama diperbarui menjadi ${state.profile.name}!`);
+  });
+
+  $("#exportJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `moneta-backup-${getTodayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Backup JSON berhasil diunduh.");
+  });
+
+  $("#importJsonInput").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (!imported || !Array.isArray(imported.accounts)) throw new Error();
+        state = {
+          profile: { ...DEFAULT_DATA.profile, ...(imported.profile || {}) },
+          accounts: imported.accounts.length ? imported.accounts : cloneDefault().accounts,
+          transactions: Array.isArray(imported.transactions) ? imported.transactions : [],
+          budgets: Array.isArray(imported.budgets) ? imported.budgets : [],
+          goals: Array.isArray(imported.goals) ? imported.goals : []
+        };
+        saveState();
+        $("#profileDialog").close();
+        renderAll();
+        showToast("Data backup berhasil dipulihkan!");
+      } catch {
+        showToast("File backup JSON tidak valid.", true);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  $("#resetDataBtn").addEventListener("click", () => {
+    if (!confirm("Yakin ingin menghapus semua data dan kembali ke awal?")) return;
+    state = cloneDefault();
+    saveState();
+    $("#profileDialog").close();
+    renderAll();
+    showToast("Semua data telah direset.");
+  });
+
+  $("#typeFilter").addEventListener("change", renderTransactions);
+  $("#monthFilter").addEventListener("change", renderTransactions);
+  $("#accountFilter").addEventListener("change", renderTransactions);
+  $("#printBtn").addEventListener("click", () => window.print());
+  $("#overviewPrint").addEventListener("click", () => window.print());
+
+  function renderAll() {
+    renderProfile();
+    populateAccountSelects();
+    renderOverview();
+    renderAccounts();
+    renderTransactions();
+    renderBudgets();
+    renderGoals();
+  }
+
+  renderDate();
+  renderAll();
+})();
+</script>
+</body>
+</html>
